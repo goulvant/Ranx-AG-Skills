@@ -1,0 +1,18 @@
+{
+  "ag-skills-sync": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/sync-skills.ps1 -Mode pull || sh ./scripts/sync-skills.sh pull",
+        "timeout": 15
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/sync-skills.ps1 -Mode push || sh ./scripts/sync-skills.sh push",
+        "timeout": 20
+      }
+    ]
+  }
+}

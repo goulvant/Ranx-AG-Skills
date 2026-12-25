@@ -1,0 +1,5 @@
+scripts/sync.log
+scripts/.no-tray
+.DS_Store
+Thumbs.db
+*.tmp
