@@ -28,7 +28,7 @@ jobs:
       - name: Validate POSIX shell scripts
         run: |
           set -eu
-          for f in setup.sh scripts/*.sh installers/*.command; do
+          for f in setup.sh setup-quota.sh scripts/*.sh installers/*.command; do
             echo "Checking $f (LF line endings, sh -n)..."
             if LC_ALL=C grep -q $'\r' "$f"; then
               echo "ERROR: CRLF line ending detected in $f" >&2
@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $files = @(Get-Item 'setup.ps1') + @(Get-ChildItem 'scripts' -Filter '*.ps1')
+          $files = @(Get-Item 'setup.ps1', 'setup-quota.ps1') + @(Get-ChildItem 'scripts' -Filter '*.ps1')
           $hasErrors = $false
           foreach ($file in $files) {
             Write-Host "Checking $($file.FullName)..."

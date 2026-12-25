@@ -86,6 +86,14 @@ This setup is designed to work even on locked-down enterprise workstations:
 
 ## Quota Indicator
 
+> **Only want the quota indicators (no Git or GitHub repository required)?**
+>
+> - **Double-click launcher** ([latest Release](https://github.com/goulvant/Ranx-AG-Skills/releases/latest)): `Install-AG-Quota.cmd` (Windows) or `Install-AG-Quota-macOS.zip` (macOS).
+> - **Or 1-line command:**
+>   - Windows: `irm https://raw.githubusercontent.com/goulvant/Ranx-AG-Skills/main/setup-quota.ps1 | iex`
+>   - macOS: `curl -fsSL https://raw.githubusercontent.com/goulvant/Ranx-AG-Skills/main/setup-quota.sh | sh`
+> - Clean uninstaller included (`Uninstall-AG-Quota.cmd` on Windows, `--uninstall` on macOS).
+
 ### Windows (System Tray — automatic)
 
 - **Smart standby mode** (shortcut created in the Windows Startup folder, no admin rights):

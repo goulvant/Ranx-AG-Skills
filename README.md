@@ -86,6 +86,14 @@ Ce système est conçu pour fonctionner même sur des postes professionnels stri
 
 ## Indicateur de quota
 
+> **Vous souhaitez uniquement les indicateurs de quota (sans Git ni dépôt GitHub) ?**
+>
+> - **Lanceur double-cliquable** ([dernière Release](https://github.com/goulvant/Ranx-AG-Skills/releases/latest)) : `Install-AG-Quota.cmd` (Windows) ou `Install-AG-Quota-macOS.zip` (macOS).
+> - **Ou en 1 commande** :
+>   - Windows : `irm https://raw.githubusercontent.com/goulvant/Ranx-AG-Skills/main/setup-quota.ps1 | iex`
+>   - macOS : `curl -fsSL https://raw.githubusercontent.com/goulvant/Ranx-AG-Skills/main/setup-quota.sh | sh`
+> - Désinstallation propre incluse (`Uninstall-AG-Quota.cmd` sous Windows, `--uninstall` sous macOS).
+
 ### Windows (System Tray — automatique)
 
 - **Mode veille intelligent** (raccourci créé dans le dossier Démarrage Windows, sans droits admin) :
