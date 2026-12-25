@@ -1,10 +1,18 @@
 <p>
-  <img src="assets/logo.png" alt="AG - Skills" width="76" align="absmiddle" />
+  <img src="assets/logo.png" alt="AG - Skills" width="72" align="absmiddle" />
   &nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/title-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="assets/title-light.png" />
-    <img src="assets/title-dark.png" alt="AG - Skills" height="44" align="absmiddle" />
+    <img src="assets/title-dark.png" alt="AG - Skills" height="42" align="absmiddle" />
+  </picture>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/logo-quota.png" alt="AG - Quota" width="72" align="absmiddle" />
+  &nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/title-quota-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/title-quota-light.png" />
+    <img src="assets/title-quota-dark.png" alt="AG - Quota" height="42" align="absmiddle" />
   </picture>
 </p>
 
