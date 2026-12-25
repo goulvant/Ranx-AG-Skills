@@ -28,8 +28,12 @@ jobs:
       - name: Validate POSIX shell scripts
         run: |
           set -eu
-          for f in setup.sh scripts/*.sh; do
-            echo "Checking $f (sh -n)..."
+          for f in setup.sh scripts/*.sh installers/*.command; do
+            echo "Checking $f (LF line endings, sh -n)..."
+            if LC_ALL=C grep -q $'\r' "$f"; then
+              echo "ERROR: CRLF line ending detected in $f" >&2
+              exit 1
+            fi
             sh -n "$f"
             if command -v shellcheck >/dev/null 2>&1; then
               echo "Checking $f (shellcheck -S error)..."

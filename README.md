@@ -18,7 +18,14 @@ Modèle (**GitHub Template**) de plugin personnel **Antigravity** pour synchroni
 
 ## Installation rapide (1re machine)
 
-### Méthode recommandée — Assistant interactif (1 commande)
+### Option A — Lanceur double-cliquable (sans ouvrir de terminal)
+
+Téléchargez le lanceur depuis la [dernière Release GitHub](https://github.com/goulvant/Ranx-AG-Skills/releases/latest) :
+
+- **Windows** : téléchargez `Install-AG-Skills.cmd` puis double-cliquez dessus.
+- **macOS** : téléchargez `Install-AG-Skills-macOS.zip`, décompressez-le puis double-cliquez sur `Install-AG-Skills.command` *(au premier lancement, clic droit → **Ouvrir** si macOS affiche l'alerte de fichier téléchargé)*.
+
+### Option B — Commande 1-ligne (recommandée sur PC d'entreprise verrouillé)
 
 **Windows (PowerShell) :**
 

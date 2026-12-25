@@ -18,7 +18,14 @@ Personal **Antigravity** plugin template (**GitHub Template**) to automatically 
 
 ## Quick Start (1st machine)
 
-### Recommended — Interactive setup wizard (1 command)
+### Option A — Double-click launcher (no terminal needed)
+
+Download the launcher from the [latest GitHub Release](https://github.com/goulvant/Ranx-AG-Skills/releases/latest):
+
+- **Windows:** download `Install-AG-Skills.cmd` and double-click it.
+- **macOS:** download `Install-AG-Skills-macOS.zip`, unzip it, and double-click `Install-AG-Skills.command` *(on first run, right-click → **Open** if macOS prompts about a downloaded file)*.
+
+### Option B — One-line command (recommended on locked-down corporate PCs)
 
 **Windows (PowerShell):**
 
