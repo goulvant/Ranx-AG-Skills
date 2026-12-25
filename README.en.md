@@ -106,6 +106,7 @@ This setup is designed to work even on locked-down enterprise workstations:
 
 - **Smart standby mode** (shortcut created in the Windows Startup folder, no admin rights):
   - The 2 icons appear when Antigravity launches and disappear 2–4 seconds after it closes (`0` network calls while idle).
+  - Also triggers a silent, non-blocking background `pull` of your skills as soon as Antigravity opens, even when resuming an existing conversation.
   - Refreshes every **5 minutes** + at the end of each turn (`Stop`).
 - Displays **2 circled numbers (4 × 25% arcs) with a transparent background**, side by side: **5-hour window** (left) and **Weekly window** (right), with a hover tooltip (local reset time/date):
   - `100% – 34%`: soft blue (`#6BA4E8`)
@@ -129,6 +130,7 @@ This setup is designed to work even on locked-down enterprise workstations:
 
 ## How Sync Works
 
+- **As soon as Antigravity opens (Windows, with Tray enabled):** a silent, asynchronous `pull` runs immediately in the background to fetch the latest skills without waiting for a new conversation.
 - **On every session start (`SessionStart`):**
   1. `git pull --rebase --autostash` to fetch the latest version of your skills.
   2. **Safe auto-migration** of any personal skills found in `~/.gemini/config/skills/` into `plugins/ag-skills/skills/` (copy + SHA-256 verification before removing the old folder; on conflict, no file is overwritten and a warning is written to `scripts/sync.log`).

@@ -106,6 +106,7 @@ Ce système est conçu pour fonctionner même sur des postes professionnels stri
 
 - **Mode veille intelligent** (raccourci créé dans le dossier Démarrage Windows, sans droits admin) :
   - Les 2 icônes apparaissent dès l'ouverture d'Antigravity et disparaissent 2 à 4 secondes après sa fermeture (`0` appel réseau en veille).
+  - Déclenche aussi en arrière-plan (asynchrone, sans fenêtre) un `pull` automatique de vos skills dès l'ouverture d'Antigravity, même en reprenant une conversation existante.
   - Rafraîchissement toutes les **5 minutes** + à chaque fin de tour (`Stop`).
 - Affiche **2 chiffres cerclés (4 arcs de 25 %) sans fond**, côte à côte : **5 heures** (gauche) et **Semaine** (droite), avec infobulle au survol (heure/date de reset locale) :
   - `100 % – 34 %` : bleu doux (`#6BA4E8`)
@@ -129,6 +130,7 @@ Ce système est conçu pour fonctionner même sur des postes professionnels stri
 
 ## Fonctionnement de la synchronisation
 
+- **Dès l'ouverture d'Antigravity (Windows, avec le Tray actif)** : un `pull` asynchrone et transparent est déclenché immédiatement en arrière-plan pour récupérer les derniers skills sans attendre l'ouverture d'une nouvelle conversation.
 - **Au démarrage de chaque session (`SessionStart`)** :
   1. `git pull --rebase --autostash` pour récupérer la dernière version de vos skills.
   2. **Auto-migration sécurisée** des skills personnels éventuellement présents dans `~/.gemini/config/skills/` vers `plugins/ag-skills/skills/` (copie + vérification SHA-256 avant suppression de l'ancien dossier ; en cas de conflit, aucun fichier n'est écrasé et un avertissement est écrit dans `scripts/sync.log`).
