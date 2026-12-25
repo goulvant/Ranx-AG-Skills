@@ -263,6 +263,21 @@ $icon5h = New-Object System.Windows.Forms.NotifyIcon
 $icon5h.ContextMenuStrip = $menu
 $icon5h.Visible = $false
 
+function Invoke-SkillsPullAsync {
+    try {
+        $syncScript = Join-Path $PSScriptRoot 'sync-skills.ps1'
+        if (-not (Test-Path -LiteralPath $syncScript -PathType Leaf)) { return }
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = 'powershell.exe'
+        $psi.Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$syncScript`" -Mode pull"
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $null = [System.Diagnostics.Process]::Start($psi)
+    } catch {
+        # Silencieux : ne bloque jamais le tray
+    }
+}
+
 function Show-TrayIcons {
     if ($script:trayShown) { return }
     $script:trayShown = $true
@@ -276,6 +291,7 @@ function Show-TrayIcons {
 
     $timerRefresh.Start()
     $timerSignal.Start()
+    Invoke-SkillsPullAsync
     Update-Quotas
 }
 
