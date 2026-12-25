@@ -1,0 +1,58 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Syntax & JSON validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          set -eu
+          for f in plugin.json hooks.json; do
+            echo "Checking $f..."
+            python3 -m json.tool "$f" > /dev/null
+          done
+
+      - name: Validate POSIX shell scripts
+        run: |
+          set -eu
+          for f in setup.sh scripts/*.sh; do
+            echo "Checking $f (sh -n)..."
+            sh -n "$f"
+            if command -v shellcheck >/dev/null 2>&1; then
+              echo "Checking $f (shellcheck -S error)..."
+              shellcheck -S error "$f"
+            fi
+          done
+
+      - name: Validate PowerShell scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-Item 'setup.ps1') + @(Get-ChildItem 'scripts' -Filter '*.ps1')
+          $hasErrors = $false
+          foreach ($file in $files) {
+            Write-Host "Checking $($file.FullName)..."
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $hasErrors = $true
+              foreach ($err in $errors) {
+                Write-Error "$($file.Name):$($err.Extent.StartLineNumber): $($err.Message)"
+              }
+            }
+          }
+          if ($hasErrors) { exit 1 }

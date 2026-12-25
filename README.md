@@ -8,6 +8,8 @@
   </picture>
 </p>
 
+**Français** | [English](README.en.md)
+
 Modèle (**GitHub Template**) de plugin personnel **Antigravity** pour synchroniser automatiquement vos skills et règles globaux entre plusieurs ordinateurs (**Windows & macOS**) via **votre propre dépôt GitHub privé**, avec suivi visuel des quotas.
 
 > **Important :** ce dépôt est un **modèle vide** (aucun skill personnel inclus). Créez d'abord votre propre dépôt **Privé** à partir de ce template avant de l'utiliser.
