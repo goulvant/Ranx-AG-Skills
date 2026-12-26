@@ -70,6 +70,73 @@ function Invoke-Git {
     }
 }
 
+function Get-CurrentBranch {
+    $res = Invoke-Git @('symbolic-ref', '--short', 'HEAD')
+    if ($res.ExitCode -eq 0 -and -not [string]::IsNullOrWhiteSpace($res.Output)) {
+        return $res.Output.Trim()
+    }
+    return 'main'
+}
+
+function Enter-SyncLock {
+    $lockObj = [pscustomobject]@{ Type = 'none'; Mutex = $null; Dir = $null; Acquired = $false }
+    if ($script:isFullLanguage) {
+        try {
+            $m = New-Object System.Threading.Mutex($false, 'Local\AntigravitySkillsSync_v1')
+            try {
+                $acquired = $m.WaitOne(15000)
+            } catch [System.Threading.AbandonedMutexException] {
+                $acquired = $true
+            }
+            $lockObj.Type = 'mutex'
+            $lockObj.Mutex = $m
+            $lockObj.Acquired = $acquired
+            return $lockObj
+        } catch {
+            # Fallback to lockdir below
+        }
+    }
+
+    # CLM-safe fallback: atomic directory lock with stale-lock cleanup (> 60s)
+    $lockDir = Join-Path $env:TEMP 'ag-skills-sync.lock'
+    $deadline = (Get-Date).AddSeconds(15)
+    while ((Get-Date) -lt $deadline) {
+        try {
+            if (Test-Path -LiteralPath $lockDir -PathType Container) {
+                $age = (Get-Date) - (Get-Item -LiteralPath $lockDir -ErrorAction SilentlyContinue).LastWriteTime
+                if ($age.TotalSeconds -gt 60) {
+                    Remove-Item -LiteralPath $lockDir -Force -ErrorAction SilentlyContinue
+                }
+            }
+            New-Item -ItemType Directory -Path $lockDir -ErrorAction Stop | Out-Null
+            $lockObj.Type = 'dir'
+            $lockObj.Dir = $lockDir
+            $lockObj.Acquired = $true
+            return $lockObj
+        } catch {
+            Start-Sleep -Milliseconds 200
+        }
+    }
+    return $lockObj
+}
+
+function Exit-SyncLock {
+    param($LockObj)
+    if (-not $LockObj) { return }
+    try {
+        if ($LockObj.Type -eq 'mutex' -and $LockObj.Mutex) {
+            if ($LockObj.Acquired) {
+                try { $LockObj.Mutex.ReleaseMutex() } catch {}
+            }
+            $LockObj.Mutex.Dispose()
+        } elseif ($LockObj.Type -eq 'dir' -and $LockObj.Acquired -and $LockObj.Dir) {
+            Remove-Item -LiteralPath $LockObj.Dir -Force -ErrorAction SilentlyContinue
+        }
+    } catch {
+        # Never block exit on lock release
+    }
+}
+
 function Abort-RebaseIfNeeded {
     $gitDir = Join-Path $repoDir '.git'
     if ((Test-Path -LiteralPath (Join-Path $gitDir 'rebase-merge')) -or (Test-Path -LiteralPath (Join-Path $gitDir 'rebase-apply'))) {
@@ -319,7 +386,8 @@ function Commit-And-Push {
         }
     }
 
-    $pull = Invoke-Git @('pull', '--rebase', '--autostash')
+    $branch = Get-CurrentBranch
+    $pull = Invoke-Git @('pull', '--rebase', '--autostash', 'origin', $branch)
     if ($pull.ExitCode -ne 0) {
         Abort-RebaseIfNeeded
         Write-SyncLog "Pre-push pull failed: $($pull.Output)"
@@ -471,11 +539,16 @@ function Notify-QuotaTrayRefresh {
     }
 }
 
+$syncLock = $null
 try {
-    if ($Mode -eq 'pull') {
+    $syncLock = Enter-SyncLock
+    if (-not $syncLock.Acquired) {
+        Write-SyncLog "Sync skipped: another sync instance is still running."
+    } elseif ($Mode -eq 'pull') {
         Ensure-QuotaTrayRunning
 
-        $pull = Invoke-Git @('pull', '--rebase', '--autostash')
+        $branch = Get-CurrentBranch
+        $pull = Invoke-Git @('pull', '--rebase', '--autostash', 'origin', $branch)
         if ($pull.ExitCode -ne 0) {
             Abort-RebaseIfNeeded
             Write-SyncLog "Pull failed (exit $($pull.ExitCode)): $($pull.Output)"
@@ -495,6 +568,7 @@ try {
 } catch {
     Write-SyncLog "Unhandled error: $($_.Exception.Message)"
 } finally {
+    Exit-SyncLock -LockObj $syncLock
     # Strict protojson output expected by Antigravity hooks
     Write-Output '{}'
 }

@@ -272,7 +272,8 @@ commit_and_push() {
     fi
   fi
 
-  pull_out="$(git -C "$REPO_DIR" pull --rebase --autostash 2>&1)"
+  branch="$(get_current_branch)"
+  pull_out="$(git -C "$REPO_DIR" pull --rebase --autostash origin "$branch" 2>&1)"
   pull_rc=$?
   if [ "$pull_rc" -ne 0 ]; then
     abort_rebase_if_needed
@@ -286,12 +287,55 @@ commit_and_push() {
   fi
 }
 
+get_current_branch() {
+  b="$(git -C "$REPO_DIR" symbolic-ref --short HEAD 2>/dev/null || true)"
+  if [ -n "$b" ]; then
+    printf '%s\n' "$b"
+  else
+    printf 'main\n'
+  fi
+}
+
+LOCK_DIR="${TMPDIR:-/tmp}/ag-skills-sync.lock"
+LOCK_ACQUIRED=0
+
+release_lock() {
+  if [ "$LOCK_ACQUIRED" -eq 1 ]; then
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+    LOCK_ACQUIRED=0
+  fi
+}
+
+acquire_lock() {
+  tries=0
+  while [ "$tries" -lt 75 ]; do
+    if mkdir "$LOCK_DIR" 2>/dev/null; then
+      LOCK_ACQUIRED=1
+      trap release_lock EXIT INT TERM
+      return 0
+    fi
+    if [ -d "$LOCK_DIR" ]; then
+      now_s="$(date +%s 2>/dev/null || printf '0')"
+      mtime_s="$(stat -f '%m' "$LOCK_DIR" 2>/dev/null || stat -c '%Y' "$LOCK_DIR" 2>/dev/null || printf '0')"
+      if [ "$now_s" -gt 0 ] && [ "$mtime_s" -gt 0 ] && [ $((now_s - mtime_s)) -gt 60 ]; then
+        rmdir "$LOCK_DIR" 2>/dev/null || true
+      fi
+    fi
+    sleep 0.2 2>/dev/null || sleep 1
+    tries=$((tries + 1))
+  done
+  return 1
+}
+
 notify_quota_refresh() {
   date '+%Y-%m-%dT%H:%M:%S%z' > "${TMPDIR:-/tmp}/ag-quota-refresh.signal" 2>/dev/null || true
 }
 
-if [ "$MODE" = "pull" ]; then
-  pull_out="$(git -C "$REPO_DIR" pull --rebase --autostash 2>&1)"
+if ! acquire_lock; then
+  write_log "Sync skipped: another sync instance is still running."
+elif [ "$MODE" = "pull" ]; then
+  branch="$(get_current_branch)"
+  pull_out="$(git -C "$REPO_DIR" pull --rebase --autostash origin "$branch" 2>&1)"
   pull_rc=$?
   if [ "$pull_rc" -ne 0 ]; then
     abort_rebase_if_needed
